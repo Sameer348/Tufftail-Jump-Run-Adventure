@@ -49,7 +49,7 @@ class _PressState extends State<Press> {
   Widget build(BuildContext context) {
     final on = widget.onTap != null;
     return Semantics(
-      button: true, enabled: on, label: widget.label, excludeSemantics: true, onTap: on ? _tap : null,
+      container: true, button: true, enabled: on, label: widget.label, excludeSemantics: true, onTap: on ? _tap : null,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTapDown: on ? (_) => _set(true) : null, onTapCancel: () => _set(false), onTapUp: (_) => _set(false), onTap: on ? _tap : null,
