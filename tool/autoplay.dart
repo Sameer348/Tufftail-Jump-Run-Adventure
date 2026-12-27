@@ -55,6 +55,10 @@ Future<bool> tap(Pattern label) async {
       final o = rect(e).center;
       await drag(o, o);
       await wait(700);
+      for (var f = 0; f < 3; f++) {
+        WidgetsBinding.instance.scheduleFrame(); // on a slow device the next page may still be sliding in
+        await WidgetsBinding.instance.endOfFrame;
+      }
       return true;
     }
     await wait(150);
@@ -94,7 +98,6 @@ Future<void> main() async {
   await tap('Back');
   report('menus');
   await tap('Play');
-  await tap('Go');
   await play('level 1');
   await tap('Next level');
   await play('level 2');
@@ -107,7 +110,6 @@ Future<void> main() async {
     store.buzz = !store.buzz; // redraws the title page
     await wait(400);
     await tap('Play level $n');
-    await tap('Go');
     await play('level $n');
     await tap('Leave');
   }
@@ -118,6 +120,9 @@ Future<void> main() async {
 
 /// Plays with real touches, planning again from what is on screen every few steps.
 Future<void> play(String what, {int? enough}) async {
+  while (find((w) => w is Press && w.label == 'Go') != null) {
+    await tap('Go');
+  }
   final s = (find((w) => w is Play)! as StatefulElement).state as PlayState, g = GestureBinding.instance;
   final v = PlatformDispatcher.instance.views.first, at = (v.physicalSize / v.devicePixelRatio).center(Offset.zero);
   var plan = const <bool>[], from = 0, planned = 0.0, holding = false, p = 0;

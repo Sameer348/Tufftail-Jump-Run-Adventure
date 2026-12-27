@@ -36,10 +36,10 @@ jobs:
       - name: Let it play
         timeout-minutes: 15
         run: |
-          mkdir shots; adb logcat -c
+          mkdir shots; adb logcat -c; adb shell wm size 360x800; adb shell wm density 160  # no graphics chip here
           adb install build/app/outputs/flutter-apk/app-release.apk
           adb shell am start -W -n com.tufftail.jumprun.adventuregame/.MainActivity
-          for n in $(seq 60); do
+          for n in $(seq 110); do
             sleep 5; [ $((n % 2)) = 1 ] && adb exec-out screencap -p > shots/$n.png
             adb logcat -d > shots/log.txt; grep -q 'AUTOPLAY done' shots/log.txt && break
           done
