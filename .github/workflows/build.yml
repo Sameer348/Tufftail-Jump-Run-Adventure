@@ -1,0 +1,64 @@
+# Tests and builds. No signing keys here: store files are signed on the developer's own computer.
+name: build
+on:
+  workflow_dispatch:
+    inputs:
+      store: {description: 'also build the store files', type: boolean, default: false}
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone -q --depth 1 -b 3.47.0 https://github.com/flutter/flutter ~/flutter && echo ~/flutter/bin >> $GITHUB_PATH
+      - run: flutter analyze
+      - run: flutter test
+  # The game plays itself on an Android phone; the job fails on any error.
+  autoplay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - run: git clone -q --depth 1 -b 3.47.0 https://github.com/flutter/flutter ~/flutter && echo ~/flutter/bin >> $GITHUB_PATH
+      - run: flutter build apk --release --target-platform android-x64 -t tool/autoplay.dart
+      - name: Start a phone
+        run: |
+          sudo chmod 666 /dev/kvm
+          bin=$ANDROID_HOME/cmdline-tools/latest/bin
+          echo $ANDROID_HOME/platform-tools >> $GITHUB_PATH; PATH=$PATH:$ANDROID_HOME/platform-tools
+          yes | $bin/sdkmanager --install emulator 'system-images;android-34;default;x86_64' > /dev/null
+          export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME  # both tools must look in the same place
+          echo no | $bin/avdmanager create avd -n phone -d pixel_6 -k 'system-images;android-34;default;x86_64' > /dev/null
+          nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect > emulator.log 2>&1 &
+          timeout 300 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done' || { tail -40 emulator.log; exit 1; }
+      - name: Let it play
+        timeout-minutes: 15
+        run: |
+          mkdir shots; adb logcat -c
+          adb install build/app/outputs/flutter-apk/app-release.apk
+          adb shell am start -W -n com.tufftail.jumprun.adventuregame/.MainActivity
+          for n in $(seq 60); do
+            sleep 5; [ $((n % 2)) = 1 ] && adb exec-out screencap -p > shots/$n.png
+            adb logcat -d > shots/log.txt; grep -q 'AUTOPLAY done' shots/log.txt && break
+          done
+          grep AUTOPLAY shots/log.txt || tail -50 shots/log.txt
+          grep -q 'AUTOPLAY done' shots/log.txt && ! grep -E 'AUTOPLAY (ERROR|missing)|FATAL EXCEPTION|not won' shots/log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: android-test, path: shots}
+  android:
+    if: inputs.store
+    needs: [test, autoplay]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - run: git clone -q --depth 1 -b 3.47.0 https://github.com/flutter/flutter ~/flutter && echo ~/flutter/bin >> $GITHUB_PATH
+      - run: flutter build apk --release && flutter build appbundle --release
+      - uses: actions/upload-artifact@v4
+        with: {name: apk, path: build/app/outputs/flutter-apk/app-release.apk}
+      - uses: actions/upload-artifact@v4
+        with: {name: aab, path: build/app/outputs/bundle/release/app-release.aab}
