@@ -28,7 +28,7 @@ void main() {
     final file = File('store/listing/$f.md'), s = file.readAsStringSync(), at = s.indexOf(mark);
     file.writeAsStringSync('${at < 0 ? '$s\n' : s.substring(0, at)}$mark\n\n## Privacy policy (full text)\n\nLink: ${url}privacy.html\n\nLast updated $legalDate\n\n${[for (final (h, t) in privacyPolicy) '**$h**\n\n$t'].join('\n\n')}\n');
   }
-  const cards = [('shot1.jpg', 'Pim leaping over a gap toward a pink petal', 'One thumb', 'Pim runs by himself. Tap to jump, hold to go higher, keep holding to glide on an open tail.'),
+  const cards = [('shot1.jpg', 'Pim springing off a desert bloom in the dunes', 'One thumb', 'Pim runs by himself. Tap to jump, hold to go higher, keep holding to glide on an open tail.'),
     ('shot5.jpg', 'Pim gliding through a cave of glowing crystals', 'Four lands', 'Saffron Dunes, Mosswood, Glowdeep and Skyloom. Twenty-four levels, each hiding three petals.'),
     ('shot7.jpg', 'Fig running through the dunes at dusk', 'Race the sunset', 'A new road every day. Gather seeds to hold back the dark and run as far as you can.')];
   File('docs/index.html').writeAsStringSync(page('$name | Free Offline Platformer', '', about, '''
@@ -47,7 +47,7 @@ void main() {
 h1,h2{font-family:Fredoka,system-ui,sans-serif;font-weight:600;color:#2b1b33;line-height:1.15;text-wrap:balance}h1{font-size:clamp(2rem,5vw,3.2rem);margin:.4em 0 .3em}h2{font-size:1.45rem;margin:1.7em 0 .3em}p{margin:.4em 0;max-width:64ch}
 a{color:#146b68}a:focus-visible{outline:3px solid #e8503a;outline-offset:3px}img{display:block;max-width:100%;height:auto}
 header{background:#e3a983}header img{width:100%;max-height:70vh;object-fit:cover}main{max-width:1080px;margin:auto;padding:24px 22px 40px}.text{max-width:720px}.lead{font-size:1.2rem}
-section{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:22px;margin:34px 0}figure{margin:0;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 4px 14px #7a4b2a2b}figure img{width:100%;height:420px;object-fit:cover;object-position:50% 45%}figcaption{padding:2px 20px 20px}figcaption h2{margin-top:.7em}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:22px;margin:34px 0}figure{margin:0;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 4px 14px #7a4b2a2b}figure img{width:100%;height:420px;object-fit:cover;object-position:50% 78%}figcaption{padding:2px 20px 20px}figcaption h2{margin-top:.7em}
 footer{display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:center;padding:26px 22px 40px;border-top:2px solid #f0dcc0}
 ''');
 }
