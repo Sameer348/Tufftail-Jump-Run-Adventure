@@ -1,3 +1,4 @@
+// ignore_for_file: avoid_print
 // Quick check of blocks or levels: dart run tool/prove.dart a B 12 ...
 import 'package:tufftail/sim/levels.dart';
 import '../test/bot.dart';
