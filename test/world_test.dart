@@ -105,4 +105,15 @@ void main() {
     run(w, 6);
     expect(w.lost, greaterThan(0));
   });
+
+  test('running into the left edge of the map does not hang', () {
+    final w = openPlan('a')..x = 9;
+    w
+      ..dir = -1
+      ..ground = false
+      ..y -= 40
+      ..vx = -3;
+    run(w, 60);
+    expect(w.x, greaterThan(0));
+  });
 }

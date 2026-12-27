@@ -79,10 +79,10 @@ void cloud(Canvas c, Offset o, double k, Color top, Color base, double a) {
 /// A ridge that meets itself at both ends of a strip.
 Path _ridge(double base, List<(double, int, double)> waves) {
   final p = Path()..moveTo(-2, Backdrop.high);
-  for (var x = -2.0; x <= Backdrop.span + 2; x += 6) {
+  for (var x = -2.0; x < Backdrop.span + 8; x += 6) {
     p.lineTo(x, base + waves.fold(0.0, (a, w) => a + w.$1 * sin(2 * pi * w.$2 * x / Backdrop.span + w.$3)));
   }
-  return p..lineTo(Backdrop.span + 2, Backdrop.high)..close();
+  return p..lineTo(Backdrop.span + 8, Backdrop.high)..close();
 }
 
 void _paint(Canvas c, int realm, int d) {

@@ -83,7 +83,7 @@ class World {
   Set<int> get found => {for (final (i, p) in petals.indexed) if (taken.contains(p)) i};
   int get metres => max(0, (safeX - 3 * tile) ~/ tile);
 
-  String cell(int c, int r) => c < 0 ? '#' : r < 0 || r >= rows.length || c >= cols ? '.' : rows[r][c];
+  String cell(int c, int r) => r < 0 || r >= rows.length || c >= cols ? '.' : c < 0 ? '#' : rows[r][c];
   bool solid(int c, int r) => cell(c, r) == '#';
   double liftY(int i) => lifts[i].$2 * tile + sin(clock * .03 + lifts[i].$1) * 36;
   bool crumbled(int id) => crumbs[id] != null && clock - crumbs[id]! > 26;
