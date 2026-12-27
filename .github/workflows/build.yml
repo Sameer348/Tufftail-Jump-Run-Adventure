@@ -31,7 +31,7 @@ jobs:
           yes | $bin/sdkmanager --install emulator 'system-images;android-34;default;x86_64' > /dev/null
           export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME  # both tools must look in the same place
           echo no | $bin/avdmanager create avd -n phone -d pixel_6 -k 'system-images;android-34;default;x86_64' > /dev/null
-          nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect > emulator.log 2>&1 &
+          nohup $ANDROID_HOME/emulator/emulator -avd phone -memory 4096 -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect > emulator.log 2>&1 &
           timeout 300 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done' || { tail -40 emulator.log; exit 1; }
       - name: Let it play
         timeout-minutes: 15
@@ -40,8 +40,8 @@ jobs:
           adb install build/app/outputs/flutter-apk/app-release.apk
           adb shell am start -W -n com.tufftail.jumprun.adventuregame/.MainActivity
           for n in $(seq 110); do
-            sleep 5; [ $((n % 2)) = 1 ] && adb exec-out screencap -p > shots/$n.png
-            adb logcat -d > shots/log.txt; grep -q 'AUTOPLAY done' shots/log.txt && break
+            sleep 5; [ $((n % 2)) = 1 ] && timeout 20 adb exec-out screencap -p > shots/$n.png
+            timeout 20 adb logcat -d > shots/new.txt && mv shots/new.txt shots/log.txt || { echo 'the emulator died'; cp emulator.log shots/; free -m; break; }; grep -q 'AUTOPLAY done' shots/log.txt && break
           done
           grep AUTOPLAY shots/log.txt || tail -50 shots/log.txt
           grep -q 'AUTOPLAY done' shots/log.txt && ! grep -E 'AUTOPLAY (ERROR|missing)|FATAL EXCEPTION|not won' shots/log.txt
