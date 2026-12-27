@@ -1,4 +1,4 @@
-package com.tufftail.tufftail
+package com.tufftail.jumprun.adventuregame
 
 import io.flutter.embedding.android.FlutterActivity
 

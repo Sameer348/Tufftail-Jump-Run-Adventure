@@ -13,7 +13,7 @@ const privacyPolicy = [
   ('Children', 'The game is suitable for all ages. It collects no information from anyone, and so none from children.'),
   ('App stores', 'Apple and Google may collect information when you download the game, under their own privacy policies.'),
   ('Changes', 'If this policy changes, the new version will appear in the game and on its website with a new date.'),
-  ('Contact', 'Send privacy questions through sameertahir.online or the support contact on the store page.'),
+  ('Contact', 'Send privacy questions to the developer email address shown on the store page of the game.'),
 ];
 
 const terms = [

@@ -43,7 +43,7 @@ const perRealm = 6;
 
 /// Name and blocks. A capital letter carries one of the three petals.
 const levels = [
-  ('First Light', 'acBaeCfdA'),
+  ('First Light', 'aBaedCfbA'),
   ('Beetle Road', 'cabCdgfAceB'),
   ('Flower Springs', 'dbDcaEfgdcG'),
   ('Glider Gap', 'habcHgedFbH'),

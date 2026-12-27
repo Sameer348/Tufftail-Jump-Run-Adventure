@@ -294,7 +294,7 @@ class Scene {
     c.clipRect(Rect.fromLTWH(a * tile, -200, 8 * tile, h * tile + 800), doAntiAlias: false);
     final mass = Path(), edge = Path(), right = Path(), left = Path();
     bool solid(int x, int y) => w.solid(x, y) || (y >= h && w.solid(x, h - 1));
-    for (var x = a - 3; x < a + 11; x++) {
+    for (var x = a - 4; x < a + 12; x++) {
       for (var y = 0; y < h; y++) {
         if (!w.solid(x, y)) continue;
         final r = Rect.fromLTWH(x * tile, y * tile, tile, tile);
@@ -308,11 +308,20 @@ class Scene {
     edge..addPath(right, Offset.zero)..addPath(left, Offset.zero);
     c.save();
     c.clipPath(mass);
-    c.drawPath(mass, fill(l.deep));
-    // Soil brightens toward open air, whatever the shape of the ground.
+    // Soil brightens toward open air, whatever the shape of the ground. Blurred once into a small picture.
+    final soft = Rect.fromLTWH(a * tile - 16, -64, 8 * tile + 32, h * tile + 580), sr = ui.PictureRecorder(), sc = Canvas(sr)..scale(.25);
+    sc.translate(-soft.left, -soft.top);
+    sc.drawRect(soft, fill(l.deep));
+    sc.saveLayer(soft.inflate(60), Paint()..imageFilter = ui.ImageFilter.blur(sigmaX: 9, sigmaY: 9));
+    sc.drawRect(soft.inflate(60), fill(l.deep));
     for (var i = 1; i <= 14; i++) {
-      c.drawPath(edge, line(mix(l.deep, l.soil, i / 14), 190 - i * 11.5));
+      sc.drawPath(edge, line(mix(l.deep, l.soil, i / 14), 190 - i * 11.5));
     }
+    sc.restore();
+    final sp = sr.endRecording(), img = sp.toImageSync((soft.width / 4).ceil(), (soft.height / 4).ceil());
+    c.drawImageRect(img, Rect.fromLTWH(0, 0, soft.width / 4, soft.height / 4), soft, Paint()..filterQuality = FilterQuality.medium);
+    sp.dispose();
+    img.dispose(); // the recording keeps its own hold
     for (var y = 0; y < h * 2; y++) {
       final p = Path(), yy = y * 16.0 + noise(y, 1) * 9;
       p.moveTo(a * tile, yy + sin(a * tile * .021 + y) * 4);

@@ -46,7 +46,9 @@ class Backdrop {
       final f = const [.08, .2, .42][d], y = s.height * .66 - const [512.0, 492.0, 462.0][d] + (rise - 480) * const [.02, .05, .1][d];
       final x0 = -((cam * f) % span), src = Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble());
       for (var x = x0; x < s.width; x += span) {
-        c.drawImageRect(img, src, Rect.fromLTWH(x, y, span + .5, high), Paint()..filterQuality = FilterQuality.medium);
+        c.drawImageRect(img, src, Rect.fromLTWH(x, y, span + .5, high), Paint()
+          ..filterQuality = FilterQuality.medium
+          ..isAntiAlias = false); // soft edges would show as a line where strips meet
       }
       if (realm == 2 && y > 0) c.drawRect(Rect.fromLTRB(0, 0, s.width, y + 1), fill([l.far, l.mid, l.near][d]));
       if (y + high < s.height) c.drawRect(Rect.fromLTRB(0, y + high - 1, s.width, s.height), fill([l.far, l.mid, l.near][d]));
