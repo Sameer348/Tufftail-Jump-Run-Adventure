@@ -184,7 +184,7 @@ class World {
 
   void _across() {
     if (ground) dir = 1;
-    final goal = dir * (gust > 0 ? 4.4 : pace);
+    final goal = won > 0 && x > endX + tile ? 0 : dir * (gust > 0 ? 4.4 : pace); // a winner stops by the lantern
     vx += (goal - vx) * (ground ? .2 : .12);
     final nx = x + vx, side = vx < 0 ? -1 : 1, edge = nx + side * halfW, c = (edge / tile).floor();
     int? hit;

@@ -105,7 +105,8 @@ class Scene {
     _motes.removeWhere((m) => m.life <= 0);
     _fallen.removeWhere((f) => t - f.$3 > 40);
     // The view leads the runner, and only climbs or sinks when the footing changes.
-    final lead = w.x - _wide * (w.dir < 0 ? .48 : .32) + (w.gust > 0 ? 26 : 0);
+    // It stops before the end of the road comes into sight, also on tablets, which see a little more.
+    final lead = min(w.x - _wide * (w.dir < 0 ? .48 : .32) + (w.gust > 0 ? 26 : 0), w.cols * tile - _wide * 1.1);
     camX += (lead - camX) * (w.kite > 0 || w.dir < 0 ? .06 : .16);
     final goal = w.ground || w.kite > 0 || w.wall != 0 || w.y > camY || w.y < camY - 150 ? w.y : camY;
     camY += (goal - camY) * (w.y > camY + 60 ? .16 : .07);

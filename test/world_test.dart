@@ -116,4 +116,16 @@ void main() {
     run(w, 60);
     expect(w.x, greaterThan(0));
   });
+
+  test('a winner stops by the lantern on solid ground', () {
+    for (var i = 0; i < levels.length; i++) {
+      final w = openLevel(i);
+      w
+        ..x = w.endX - 4
+        ..y = (w.rows.indexWhere((r) => r.contains('E')) + 1) * tile;
+      run(w, 400);
+      expect((w.won > 0, w.ground, w.vx.abs() < .01), (true, true, true), reason: 'level ${i + 1}');
+      expect(w.x, lessThan(w.endX + 3 * tile), reason: 'level ${i + 1}');
+    }
+  });
 }

@@ -53,6 +53,13 @@ void main() {
   for (final n in const String.fromEnvironment('LEVELS', defaultValue: '1,7,13,19').split(',').map(int.parse)) {
     testWidgets('level $n', (t) async => t.runAsync(() async {
       final w = openLevel(n - 1), s = Scene(w, (n - 1) ~/ perRealm);
+      if (const bool.fromEnvironment('END')) {
+        w
+          ..x = w.endX - 300
+          ..y = (w.rows.indexWhere((r) => r.contains('E')) + 1) * tile;
+        s.camX = w.x - 120;
+        s.camY = w.y;
+      }
       for (var i = 0; i < const int.fromEnvironment('STEPS', defaultValue: 330); i++) {
         if (i % 50 == 30) w.press();
         if (i % 50 == 12) w.release();
